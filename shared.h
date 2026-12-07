@@ -8,4 +8,28 @@ namespace xksyu::bootmgr {
         << " (0x" << std::hex << err << std::dec << ")" << std::endl;
     }
     #define AtErrOut(x) ErrOut(GetLastError(), x)
+
+    inline std::string RunCmdWithResult(const char* cmd) {
+        std::string res;
+        FILE* p = _popen(cmd, "r");
+        if (!p) {
+            return res;
+        }
+        char buf[512];
+        while (fgets(buf, sizeof(buf), p)) {
+            res += buf;
+        }
+        _pclose(p);
+        return res;
+    }
+
+    inline bool RunCmdNoResult(const std::string& cmd) {
+        if (const int rc = std::system((cmd + " >nul 2>&1").c_str());
+            rc != 0
+        ) {
+            std::cerr << "Command execution FAILED: (" << rc << "): " << cmd << std::endl;
+            return false;
+        }
+        return true;
+    }
 }

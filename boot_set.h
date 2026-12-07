@@ -1,6 +1,8 @@
 #pragma once
 
 namespace xksyu::bootmgr {
-    bool BootToFirmwork();
+    bool BootToFirmware();
     bool BootToAdvanced();
+    bool BootFirmwareSelect();
+    bool BootToSecureLoad();
 }

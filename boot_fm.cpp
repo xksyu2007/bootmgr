@@ -1,7 +1,7 @@
 #include "shared.h"
 
 namespace xksyu::bootmgr {
-    bool BootToFirmwork() {
+    bool BootToFirmware() {
         FIRMWARE_TYPE firmwareType;
         if (!GetFirmwareType(&firmwareType)
             || firmwareType != FirmwareTypeUefi) {
