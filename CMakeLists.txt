@@ -7,14 +7,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 add_executable(bootmgr main.cpp
-        privilege.cpp
+        privilege/privilege.cpp
         shared.h
-        boot_fm.cpp
-        privilege.h
-        boot_set.h
-        boot_adv.cpp
-        boot_select.cpp
-        boot_sec.cpp)
+        boot_set/boot_fm.cpp
+        privilege/privilege.h
+        boot_set/boot_set.h
+        boot_set/boot_adv.cpp
+        boot_set/boot_select.cpp
+        boot_set/boot_sec.cpp)
 
 set_target_properties(bootmgr PROPERTIES VS_GLOBAL_GenerateManifest OFF)
 target_link_options(bootmgr PRIVATE "/MANIFEST:NO")

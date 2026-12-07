@@ -1,4 +1,4 @@
-#include "shared.h"
+#include "../shared.h"
 
 namespace xksyu::bootmgr {
     bool BootToSecureLoad() {
@@ -45,7 +45,7 @@ namespace xksyu::bootmgr {
             return false;
         }
 
-        wchar_t stdwm_text[] = L"This computer will reboot to secure load mode in 3s.";
+        wchar_t stdwm_text[] = L"REBOOT - Secure Load";
         if(InitiateShutdownW(nullptr, stdwm_text,
                 3, SHUTDOWN_RESTART,
                 SHTDN_REASON_MAJOR_OPERATINGSYSTEM | SHTDN_REASON_MINOR_RECONFIG | SHTDN_REASON_FLAG_PLANNED

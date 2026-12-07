@@ -1,6 +1,6 @@
 #include "shared.h"
-#include "privilege.h"
-#include "boot_set.h"
+#include "privilege/privilege.h"
+#include "boot_set/boot_set.h"
 
 namespace {
     void PressToExit() {

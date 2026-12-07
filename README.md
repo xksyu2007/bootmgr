@@ -1,4 +1,4 @@
-![Project Picture](./project.png)
+![Project Picture](chores/project.png)
  
 > This project is under developing.
 

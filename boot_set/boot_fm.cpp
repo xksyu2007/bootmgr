@@ -1,4 +1,4 @@
-#include "shared.h"
+#include "../shared.h"
 
 namespace xksyu::bootmgr {
     bool BootToFirmware() {
@@ -24,7 +24,7 @@ namespace xksyu::bootmgr {
         }
         indications |= BOOT_TO_FW_UI;
         if (SetFirmwareEnvironmentVariableW(name, guid, &indications, sizeof(UINT64))) {
-            wchar_t text[] = L"This computer will reboot to UEFI firmware settings in 3s.";
+            wchar_t text[] = L"REBOOT - UEFI Settings";
             if(InitiateShutdownW(nullptr, text,
                 3, SHUTDOWN_RESTART,
                 SHTDN_REASON_MAJOR_OPERATINGSYSTEM | SHTDN_REASON_MINOR_RECONFIG | SHTDN_REASON_FLAG_PLANNED

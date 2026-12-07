@@ -1,4 +1,4 @@
-#include "shared.h"
+#include "../shared.h"
 
 namespace xksyu::bootmgr {
     bool SetPrivilege() {

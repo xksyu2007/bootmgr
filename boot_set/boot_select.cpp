@@ -1,4 +1,4 @@
-#include "shared.h"
+#include "../shared.h"
 
 namespace xksyu::bootmgr {
     bool BootFirmwareSelect() {
@@ -67,7 +67,7 @@ namespace xksyu::bootmgr {
             return false;
         }
 
-        wchar_t text[] = L"This computer will reboot to target firmware in 3s.";
+        wchar_t text[] = L"REBOOT - Target Firmware";
         if(InitiateShutdownW(nullptr, text,
                 3, SHUTDOWN_RESTART,
                 SHTDN_REASON_MAJOR_OPERATINGSYSTEM | SHTDN_REASON_MINOR_RECONFIG | SHTDN_REASON_FLAG_PLANNED
