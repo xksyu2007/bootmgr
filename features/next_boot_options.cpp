@@ -4,7 +4,7 @@
 #include "../core/uefi_vars.h"
 
 namespace xksyu::bootmgr {
-    bool BootToFirmware() {
+    void BootToFirmware() {
         UefiCheck();
 
         UINT64 indications = 0;
@@ -52,7 +52,7 @@ namespace xksyu::bootmgr {
             "Submit request to reboot to target firmware FAILED.");
     }
 
-    bool BootToSecureLoad() {
+    void BootToSecureLoad() {
         static const std::string TEXTLINE = "Type in the mode code of Secure Mode.\n"
                                             "1: Desktop GUI\n"
                                             "2: Desktop GUI with network\n"
@@ -63,7 +63,7 @@ namespace xksyu::bootmgr {
         const size_t guid_start = r.find('{');
         const size_t guid_end = r.find('}', guid_start);
         if (guid_start == std::string::npos || guid_end == std::string::npos) {
-            return false;
+            throw MakeErr("Unexcepted BCD command output.");
         }
         const std::string guid = r.substr(guid_start, guid_end - guid_start + 1);
 
@@ -85,8 +85,7 @@ namespace xksyu::bootmgr {
               && RunCmdNoResult(base_cmd + "safebootalternateshell yes");
             break;
         default:
-            std::cerr << "\nInvalid code." << std::endl;
-            return false;
+            throw MakeUsrErr("\nInvalid code.");
         }
 
         if (!sucess
@@ -94,18 +93,10 @@ namespace xksyu::bootmgr {
             || !RunCmdNoResult("reg add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce "
                     "/v *CleanSafeBoot /t REG_SZ /d \"bcdedit /delete " + guid + "\" /f")
         ) {
-            return false;
+            throw MakeErr("BCD command excute error.");
         }
 
-        wchar_t stdwm_text[] = L"REBOOT - Secure Load";
-        if(InitiateShutdownW(nullptr, stdwm_text,
-                3, SHUTDOWN_RESTART,
-                SHTDN_REASON_MAJOR_OPERATINGSYSTEM | SHTDN_REASON_MINOR_RECONFIG | SHTDN_REASON_FLAG_PLANNED
-            ) != ERROR_SUCCESS
-        ) {
-            AtErrOut("Submit request to reboot to secure load mode FAILED.");
-            return false;
-        }
-        return true;
+        RestartSystem("REBOOT - Secure Load",
+            "Submit request to reboot to secure load mode FAILED.");
     }
 }

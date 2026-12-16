@@ -1,6 +1,6 @@
 #include "shared.h"
-#include "privilege/privilege.h"
-#include "boot_set/boot_set.h"
+#include "core/toolkits.h"
+#include "features/boot_set.h"
 
 namespace {
     void PressToExit() {
@@ -29,57 +29,43 @@ namespace {
 
 int main() {
     using namespace xksyu::bootmgr;
-    if(!SetPrivilege()) {
+    try {
+        SetPrivilege();
+        std::cout << HEADLINE << COMMANDLINE;
+        UINT16 code;
+        std::cin >> code;
+        switch (code) {
+        case 1:
+            BootToFirmware();
+        case 2:
+            BootToAdvanced();
+        case 3:
+            BootFirmwareSelect();
+        case 4:
+            BootToSecureLoad();
+        case 5:
+            {
+                std::cout << ADVANCEDLINE;
+                UINT16 adv_code;
+                std::cin >> adv_code;
+                switch (adv_code) {
+                case 1:
+                    /* TO DO : bcd configs fc */
+                    break;
+                case 2:
+                    /* TO DO : uefi boot fc */
+                    break;
+                default:
+                    std::cerr << "\nInvalid code." << std::endl;
+                }
+            }
+        default:
+            std::cerr << "\nInvalid code." << std::endl;
+        }
         PressToExit();
+        return EXIT_SUCCESS;
+    } catch (const error_check& e) {
+        e.Print();
         return EXIT_FAILURE;
     }
-    std::cout << HEADLINE << COMMANDLINE;
-    UINT16 code;
-    std::cin >> code;
-    switch (code) {
-    case 1:
-        if(!BootToFirmware()) {
-            PressToExit();
-            return EXIT_FAILURE;
-        }
-        break;
-    case 2:
-        if(!BootToAdvanced()) {
-            PressToExit();
-            return EXIT_FAILURE;
-        }
-        break;
-    case 3:
-        if(!BootFirmwareSelect()) {
-            PressToExit();
-            return EXIT_FAILURE;
-        }
-        break;
-    case 4:
-        if(!BootToSecureLoad()) {
-            PressToExit();
-            return EXIT_FAILURE;
-        }
-        break;
-    case 5:
-        {
-            std::cout << ADVANCEDLINE;
-            UINT16 adv_code;
-            std::cin >> adv_code;
-            switch (adv_code) {
-            case 1:
-                /* TO DO : bcd configs fc */
-                break;
-            case 2:
-                /* TO DO : uefi boot fc */
-                break;
-            default:
-                std::cerr << "\nInvalid code." << std::endl;
-            }
-        }
-    default:
-        std::cerr << "\nInvalid code." << std::endl;
-    }
-    PressToExit();
 }
-

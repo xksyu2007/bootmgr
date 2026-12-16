@@ -10,7 +10,7 @@ namespace xksyu::bootmgr {
         )) {
             if (LookupPrivilegeValueA(
                 nullptr, SE_SYSTEM_ENVIRONMENT_NAME, &privilege_fm
-                ) && LookupPrivilegeValueA(
+                ) || LookupPrivilegeValueA(
                     nullptr, SE_SHUTDOWN_NAME, &privilege_st
                 )) {
                 struct {
@@ -33,7 +33,7 @@ namespace xksyu::bootmgr {
         throw MakeErr("Get privileges token FAILED.");
     }
 
-    void RestartSystem(const std::string& text = "", const std::string& err_text = "") {
+    void RestartSystem(const std::string& text, const std::string& err_text) {
         if(InitiateShutdownA(nullptr, const_cast<char*>(text.data()),
                 3, SHUTDOWN_RESTART,
                 SHTDN_REASON_MAJOR_OPERATINGSYSTEM | SHTDN_REASON_MINOR_RECONFIG | SHTDN_REASON_FLAG_PLANNED
