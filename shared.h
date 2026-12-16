@@ -9,9 +9,26 @@ namespace xksyu::bootmgr {
     }
     #define AtErrOut(x) ErrOut(GetLastError(), x)
 
-    inline std::string RunCmdWithResult(const char* cmd) {
+    class error_check{
+        std::string description;
+        DWORD code;
+    public:
+        error_check(const std::string& desc, const DWORD c) {
+            description = desc;
+            code = c;
+        }
+        void Print() const noexcept {
+            std::cerr << description << " Code=" << code
+            << " (0x" << std::hex << code << std::dec << ")" << std::endl;
+        }
+    };
+
+    #define MakeErr(x) error_check(x, GetLastError())
+    #define MakeUsrErr(x) error_check(x, -1)
+
+    inline std::string RunCmdWithResult(const std::string& cmd) {
         std::string res;
-        FILE* p = _popen(cmd, "r");
+        FILE* p = _popen(cmd.data(), "r");
         if (!p) {
             return res;
         }

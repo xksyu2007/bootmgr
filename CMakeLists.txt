@@ -17,7 +17,12 @@ add_executable(bootmgr main.cpp
         boot_set/boot_sec.cpp
         adv_editor/adv_editor.h
         adv_editor/adv_bcd.cpp
-        adv_editor/adv_uefi.cpp)
+        adv_editor/adv_uefi.cpp
+        core/boot_list.cpp
+        core/boot_list.h
+        core/toolkits.cpp
+        core/toolkits.h
+)
 
 set_target_properties(bootmgr PROPERTIES VS_GLOBAL_GenerateManifest OFF)
 target_link_options(bootmgr PRIVATE "/MANIFEST:NO")

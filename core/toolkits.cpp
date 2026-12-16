@@ -1,7 +1,8 @@
 #include "../shared.h"
+#include "toolkits.h"
 
 namespace xksyu::bootmgr {
-    bool SetPrivilege() {
+    void SetPrivilege() {
         HANDLE process_token_handle;
         LUID privilege_fm, privilege_st;
         if (OpenProcessToken(
@@ -24,15 +25,21 @@ namespace xksyu::bootmgr {
                 if(AdjustTokenPrivileges(
                     process_token_handle, false, reinterpret_cast<PTOKEN_PRIVILEGES>(&new_privileges), 0, nullptr, nullptr
                 )){
-                    return true;
+                    throw MakeErr("Apply privileges FAILED.");
                 }
-                AtErrOut("Apply privileges FAILED.");
-                return false;
+                throw MakeErr("Get privileges id FAILED.");
             }
-            AtErrOut("Get privileges id FAILED.");
-            return false;
         }
-        AtErrOut("Get privileges token FAILED.");
-        return false;
+        throw MakeErr("Get privileges token FAILED.");
+    }
+
+    void RestartSystem(const std::string& text = "", const std::string& err_text = "") {
+        if(InitiateShutdownA(nullptr, const_cast<char*>(text.data()),
+                3, SHUTDOWN_RESTART,
+                SHTDN_REASON_MAJOR_OPERATINGSYSTEM | SHTDN_REASON_MINOR_RECONFIG | SHTDN_REASON_FLAG_PLANNED
+            ) != ERROR_SUCCESS
+        ) {
+            throw MakeErr(err_text);
+        }
     }
 }

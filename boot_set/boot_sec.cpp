@@ -1,5 +1,13 @@
 #include "../shared.h"
 
+namespace {
+    const std::string TEXTLINE =    "Type in the mode code of Secure Mode.\n"
+                                    "1: Desktop GUI\n"
+                                    "2: Desktop GUI with network\n"
+                                    "3: Command Shell\n"
+                                    "Code: ";
+}
+
 namespace xksyu::bootmgr {
     bool BootToSecureLoad() {
         std::string r = RunCmdWithResult("bcdedit /copy {current} /d \"Safe Mode (one-time)\"");
@@ -10,12 +18,7 @@ namespace xksyu::bootmgr {
         }
         const std::string guid = r.substr(guid_start, guid_end - guid_start + 1);
 
-        const std::string text =  "Type in the mode code of Secure Mode.\n"
-                            "1: Desktop GUI\n"
-                            "2: Desktop GUI with network\n"
-                            "3: Command Shell\n"
-                            "Code: ";
-        std::cout << text;
+        std::cout << TEXTLINE;
         UINT16 code;
         std::cin >> code;
 
