@@ -7,10 +7,6 @@ namespace xksyu::bootmgr {
         static constexpr auto MAX = 32;
 
     public:
-        static constexpr auto guid = L"{8BE4DF61-93CA-11D2-AA0D-00E098032B8C}";
-        static constexpr auto get_order_name = L"BootOrder";
-        static constexpr auto set_next_name = L"BootNext";
-
         struct load_option {
             UINT16 id;
             std::wstring description;

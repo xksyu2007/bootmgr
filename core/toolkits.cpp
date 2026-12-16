@@ -42,4 +42,12 @@ namespace xksyu::bootmgr {
             throw MakeErr(err_text);
         }
     }
+
+    void UefiCheck() {
+        FIRMWARE_TYPE firmwareType;
+        if (!GetFirmwareType(&firmwareType)
+            || firmwareType != FirmwareTypeUefi) {
+            throw MakeErr("UNSUPPORT firmware type.");
+        }
+    }
 }

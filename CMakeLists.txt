@@ -7,21 +7,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 add_executable(bootmgr main.cpp
-        privilege/privilege.cpp
         shared.h
-        boot_set/boot_fm.cpp
-        privilege/privilege.h
-        boot_set/boot_set.h
-        boot_set/boot_adv.cpp
-        boot_set/boot_select.cpp
-        boot_set/boot_sec.cpp
-        adv_editor/adv_editor.h
-        adv_editor/adv_bcd.cpp
-        adv_editor/adv_uefi.cpp
         core/boot_list.cpp
         core/boot_list.h
         core/toolkits.cpp
         core/toolkits.h
+        core/uefi_vars.h
+        features/boot_set.h
+        features/next_boot_options.cpp
+        features/next_boot_options.cpp
+        features/adv_uefi_configs.cpp
+        features/adv_bcd_configs.cpp
 )
 
 set_target_properties(bootmgr PROPERTIES VS_GLOBAL_GenerateManifest OFF)

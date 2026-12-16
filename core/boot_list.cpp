@@ -1,16 +1,15 @@
 #include "boot_list.h"
 #include <vector>
 
+#include "toolkits.h"
+#include "uefi_vars.h"
+
 namespace xksyu::bootmgr {
     boot_list::boot_list() {
-        FIRMWARE_TYPE firmwareType;
-        if (!GetFirmwareType(&firmwareType)
-            || firmwareType != FirmwareTypeUefi) {
-            throw MakeErr("UNSUPPORT firmware type.");
-        }
+        UefiCheck();
 
         if (!GetFirmwareEnvironmentVariableW(
-            get_order_name, guid, origin_bootlist, sizeof(UINT16)*MAX
+            uefi_vars::order_id_name, uefi_vars::env_guid, origin_bootlist, sizeof(UINT16)*MAX
         )) {
             throw MakeErr("Read UEFI BootOrder FAILED.");
         }
@@ -22,7 +21,7 @@ namespace xksyu::bootmgr {
 
             constexpr auto head_size = sizeof(UINT32) + sizeof(UINT16);
             auto byte_read = GetFirmwareEnvironmentVariableW(
-                iter_name, guid, &buf, sizeof(buf)
+                iter_name, uefi_vars::env_guid, &buf, sizeof(buf)
             );
             if (GetLastError() == ERROR_ENVVAR_NOT_FOUND) {
                 continue;
@@ -50,7 +49,7 @@ namespace xksyu::bootmgr {
 
     void boot_list::SetNextBoot(const UINT16 id) {
         if (!SetFirmwareEnvironmentVariableW(
-            set_next_name, guid, const_cast<UINT16*>(&id), sizeof(UINT16)
+            uefi_vars::next_id_name, uefi_vars::env_guid, const_cast<UINT16*>(&id), sizeof(UINT16)
         )) {
             throw MakeErr("Set UEFI BootNext FAILED.");
         }
