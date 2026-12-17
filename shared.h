@@ -1,6 +1,7 @@
 #pragma once
 #include <windows.h>
 #include <iostream>
+#include <string>
 
 namespace xksyu::bootmgr {
     class error_check{
@@ -34,13 +35,11 @@ namespace xksyu::bootmgr {
         return res;
     }
 
-    inline bool RunCmdNoResult(const std::string& cmd) {
+    inline void RunCmdNoResult(const std::string& cmd) {
         if (const int rc = std::system((cmd + " >nul 2>&1").c_str());
             rc != 0
         ) {
-            std::cerr << "Command execution FAILED: (" << rc << "): " << cmd << std::endl;
-            return false;
+            throw MakeUsrErr("Command execution FAILED in command: \"" + cmd + "\"\n" + std::to_string(rc));
         }
-        return true;
     }
 }

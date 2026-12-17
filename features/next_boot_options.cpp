@@ -14,16 +14,16 @@ namespace xksyu::bootmgr {
             if (const auto err = GetLastError();
                 err != ERROR_ENVVAR_NOT_FOUND && err != ERROR_SUCCESS) {
                 throw error_check("Read UEFI OsIndications FAILED.", err);
-                }
             }
+        }
         indications |= uefi_vars::BOOT_TO_FW_UI;
 
-        if (SetFirmwareEnvironmentVariableW(
+        if (!SetFirmwareEnvironmentVariableW(
             uefi_vars::next_options_name, uefi_vars::env_guid, &indications, sizeof(UINT64))) {
-            RestartSystem("REBOOT - UEFI Settings",
+            throw MakeErr("Write UEFI OsIndications FAILED.");
+        }
+        RestartSystem("REBOOT - UEFI Settings",
                 "Submit request to reboot to UEFI firmware settings FAILED.");
-            }
-        throw MakeErr("Write UEFI OsIndications FAILED.");
     }
 
     void BootToAdvanced() {
@@ -72,29 +72,25 @@ namespace xksyu::bootmgr {
         std::cin >> code;
 
         const std::string base_cmd = "bcdedit /set " + guid + " ";
-        bool sucess;
+
         switch (code) {
         case 1:
-            sucess = RunCmdNoResult(base_cmd + "safeboot minimal");
+            RunCmdNoResult(base_cmd + "safeboot minimal");
             break;
         case 2:
-            sucess = RunCmdNoResult(base_cmd + "safeboot network");
+            RunCmdNoResult(base_cmd + "safeboot network");
             break;
         case 3:
-            sucess = RunCmdNoResult(base_cmd + "safeboot minimal")
-              && RunCmdNoResult(base_cmd + "safebootalternateshell yes");
+            RunCmdNoResult(base_cmd + "safeboot minimal");
+            RunCmdNoResult(base_cmd + "safebootalternateshell yes");
             break;
         default:
             throw MakeUsrErr("\nInvalid code.");
         }
 
-        if (!sucess
-            || !RunCmdNoResult("bcdedit /bootsequence " + guid)
-            || !RunCmdNoResult("reg add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce "
-                    "/v *CleanSafeBoot /t REG_SZ /d \"bcdedit /delete " + guid + "\" /f")
-        ) {
-            throw MakeErr("BCD command excute error.");
-        }
+        RunCmdNoResult("bcdedit /bootsequence " + guid);
+        RunCmdNoResult("reg add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce "
+            "/v *CleanSafeBoot /t REG_SZ /d \"bcdedit /delete " + guid + "\" /f");
 
         RestartSystem("REBOOT - Secure Load",
             "Submit request to reboot to secure load mode FAILED.");
